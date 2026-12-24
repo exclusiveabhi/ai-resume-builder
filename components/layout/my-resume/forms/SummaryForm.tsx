@@ -35,9 +35,19 @@ const SummaryForm = ({ params }: { params: { id: string } }) => {
   const generateSummaryFromAI = async () => {
     setIsAiLoading(true);
 
-    const result = await generateSummary(formData?.jobTitle);
+    try {
+      const result = await generateSummary(formData?.jobTitle);
 
-    setAiGeneratedSummaryList(result);
+      setAiGeneratedSummaryList(result);
+    } catch {
+      toast({
+        title: "Uh Oh! Something went wrong.",
+        description:
+          "AI suggestions are not available right now. Please try again later.",
+        variant: "destructive",
+        className: "bg-white",
+      });
+    }
 
     setIsAiLoading(false);
 
