@@ -1,12 +1,36 @@
 "use server";
 
-import { useUser } from "@clerk/nextjs";
+import { auth } from "@clerk/nextjs/server";
 import Education from "../models/education.model";
 import Experience from "../models/experience.model";
 import Resume from "../models/resume.model";
 import Skill from "../models/skill.model";
 import { connectToDB } from "../mongoose";
 import { revalidatePath } from "next/cache";
+
+const editableFields = [
+  "firstName",
+  "lastName",
+  "jobTitle",
+  "address",
+  "phone",
+  "email",
+  "summary",
+  "themeColor",
+];
+
+// Anyone can call a server action, so the owner is checked here and not only on the pages.
+async function findOwnResume(resumeId: string) {
+  const { userId } = auth();
+
+  if (!userId) {
+    return null;
+  }
+
+  await connectToDB();
+
+  return Resume.findOne({ resumeId: resumeId, userId: userId });
+}
 
 export async function createResume({
   resumeId,
@@ -18,6 +42,10 @@ export async function createResume({
   title: string;
 }) {
   try {
+    if (!userId || userId !== auth().userId) {
+      return { success: false, error: "Please sign in first !" };
+    }
+
     await connectToDB();
 
     const newResume = await Resume.create({
@@ -58,7 +86,7 @@ export async function fetchResume(resumeId: string) {
 }
 
 export async function fetchUserResumes(userId: string) {
-  if (userId === "") {
+  if (userId === "" || userId !== auth().userId) {
     return [];
   }
 
@@ -106,9 +134,7 @@ export async function updateResume({
   }>;
 }) {
   try {
-    await connectToDB();
-
-    const resume = await Resume.findOne({ resumeId: resumeId });
+    const resume = await findOwnResume(resumeId);
 
     if (!resume) {
       return { success: false, error: "Resume not found !" };
@@ -117,7 +143,7 @@ export async function updateResume({
     Object.keys(updates).forEach((key) => {
       const updateValue = updates[key as keyof typeof updates];
 
-      if (updateValue !== undefined) {
+      if (updateValue !== undefined && editableFields.includes(key)) {
         resume[key as keyof typeof updates] = updateValue;
       }
     });
@@ -138,7 +164,7 @@ export async function addExperienceToResume(
   experienceDataArray: any
 ) {
   try {
-    const resume = await Resume.findOne({ resumeId: resumeId });
+    const resume = await findOwnResume(resumeId);
 
     if (!resume) {
       throw new Error("Resume not found");
@@ -146,7 +172,7 @@ export async function addExperienceToResume(
 
     const savedExperiences = await Promise.all(
       experienceDataArray.map(async (experienceData: any) => {
-        if (experienceData._id) {
+        if (resume.experience.some((id: any) => id.equals(experienceData._id))) {
           const existingExperience = await Experience.findById(
             experienceData._id
           );
@@ -180,7 +206,7 @@ export async function addEducationToResume(
   educationDataArray: any
 ) {
   try {
-    const resume = await Resume.findOne({ resumeId: resumeId });
+    const resume = await findOwnResume(resumeId);
 
     if (!resume) {
       throw new Error("Resume not found");
@@ -188,7 +214,7 @@ export async function addEducationToResume(
 
     const savedEducation = await Promise.all(
       educationDataArray.map(async (educationData: any) => {
-        if (educationData._id) {
+        if (resume.education.some((id: any) => id.equals(educationData._id))) {
           const existingEducation = await Education.findById(educationData._id);
           if (existingEducation) {
             return await Education.findByIdAndUpdate(
@@ -220,7 +246,7 @@ export async function addSkillToResume(
   skillDataArray: any
 ) {
   try {
-    const resume = await Resume.findOne({ resumeId: resumeId });
+    const resume = await findOwnResume(resumeId);
 
     if (!resume) {
       throw new Error("Resume not found");
@@ -228,7 +254,7 @@ export async function addSkillToResume(
 
     const savedSkills = await Promise.all(
       skillDataArray.map(async (skillData: any) => {
-        if (skillData._id) {
+        if (resume.skills.some((id: any) => id.equals(skillData._id))) {
           const existingSkill = await Skill.findById(skillData._id);
           if (existingSkill) {
             return await Skill.findByIdAndUpdate(skillData._id, skillData, {
@@ -255,9 +281,13 @@ export async function addSkillToResume(
 
 export async function deleteResume(resumeId: string, path: string) {
   try {
-    await connectToDB();
+    const resume = await findOwnResume(resumeId);
 
-    await Resume.findOneAndDelete({ resumeId: resumeId });
+    if (!resume) {
+      return { success: false, error: "Resume not found !" };
+    }
+
+    await resume.deleteOne();
 
     revalidatePath(path);
 

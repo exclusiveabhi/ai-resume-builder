@@ -122,11 +122,21 @@ const EducationForm = ({ params }: { params: { id: string } }) => {
 
     setIsAiLoading(true);
 
-    const result = await generateEducationDescription(
-      `${formData?.education[index]?.universityName} on ${formData?.education[index]?.degree} in ${formData?.education[index]?.major}`
-    );
+    try {
+      const result = await generateEducationDescription(
+        `${formData?.education[index]?.universityName} on ${formData?.education[index]?.degree} in ${formData?.education[index]?.major}`
+      );
 
-    setAiGeneratedDescriptionList(result);
+      setAiGeneratedDescriptionList(result);
+    } catch {
+      toast({
+        title: "Uh Oh! Something went wrong.",
+        description:
+          "AI suggestions are not available right now. Please try again later.",
+        variant: "destructive",
+        className: "bg-white",
+      });
+    }
 
     setIsAiLoading(false);
 

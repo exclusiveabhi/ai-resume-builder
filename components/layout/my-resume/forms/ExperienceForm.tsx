@@ -113,11 +113,21 @@ const ExperienceForm = ({ params }: { params: { id: string } }) => {
 
     setIsAiLoading(true);
 
-    const result = await generateExperienceDescription(
-      `${formData?.experience[index]?.title} at ${formData?.experience[index]?.companyName}`
-    );
+    try {
+      const result = await generateExperienceDescription(
+        `${formData?.experience[index]?.title} at ${formData?.experience[index]?.companyName}`
+      );
 
-    setAiGeneratedSummaryList(result);
+      setAiGeneratedSummaryList(result);
+    } catch {
+      toast({
+        title: "Uh Oh! Something went wrong.",
+        description:
+          "AI suggestions are not available right now. Please try again later.",
+        variant: "destructive",
+        className: "bg-white",
+      });
+    }
 
     setIsAiLoading(false);
 

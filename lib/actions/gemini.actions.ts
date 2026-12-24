@@ -1,5 +1,6 @@
 "use server";
 
+import { auth } from "@clerk/nextjs/server";
 import {
   GoogleGenerativeAI,
   HarmCategory,
@@ -9,19 +10,20 @@ import {
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
 
 const model = genAI.getGenerativeModel({
-  model: "gemini-1.5-flash",
+  model: "gemini-flash-latest",
 });
 
 const generationConfig = {
-  temperature: 1,
-  topP: 0.95,
-  topK: 64,
   maxOutputTokens: 8192,
   // responseMimeType: "text/plain",
   responseMimeType: "application/json",
 };
 
 async function askGemini(prompt: string) {
+  if (!auth().userId) {
+    throw new Error("Please sign in first !");
+  }
+
   const chatSession = model.startChat({
     generationConfig,
     history: [],
