@@ -1,103 +1,72 @@
-# ResumeCraft
+# ResumeCraft: AI Resume Builder
 
-**ResumeCraft** is an AI-powered resume builder designed to help users create professional, customized resumes with ease. By leveraging AI, ResumeCraft ensures that each resume is tailored to highlight the user’s skills, experience, and achievements effectively.
+Fill in your details, get suggestions from AI, watch the resume take shape next to the form, and share it with a link. Built with Next.js, TypeScript, MongoDB and the Gemini API.
 
+**[Live demo](https://ai-resume-craft.vercel.app)**
 
-## <a name="features">✨ Features </a>
+![Editing a resume in ResumeCraft, with the live preview on the right](docs/images/editor.png)
 
-- **AI-Powered Resume Generation:** Generate a professional resume using AI.
+## Features
 
-- **User Authentication:** Secure login and registration with Clerk.
+- **AI suggestions:** three versions of your summary, work experience and education texts to choose from
+- **Live preview:** the resume changes while you type
+- **Several resumes:** keep one per job in your dashboard
+- **16 theme colors**
+- **Share or download:** send a link anyone can open, or save the resume as a PDF from the browser's print window
+- **Private editing:** sign-in with Clerk, and only the owner can change or delete a resume
 
-- **Real-Time Preview:** See live updates as you fill out the resume form.
+![A finished resume with the Download and Share URL buttons](docs/images/resume.png)
 
-- **Easy Customization:** Edit sections like experience, education, skills, and more.
+The person in the pictures is made up.
 
-- **Save and Share:** Save your resume and share a link with potential employers.
+## Getting started
 
-- **Responsiveness:** Ensures the application adapts seamlessly to various screen sizes and devices.
+You need [Node.js](https://nodejs.org) 22 and free accounts for [Clerk](https://clerk.com) (sign-in), [MongoDB Atlas](https://www.mongodb.com/atlas) (database) and [Google AI Studio](https://aistudio.google.com/apikey) (Gemini API key).
 
-## <a name="tech-stack">⚙️ Tech Stack</a>
-
-- **Frontend:** Next.js 14.2.5
-
-- **Authentication:** Clerk
-
-- **AI Integration:** Gemini API
-
-- **Styling:** TailwindCSS
-
-- **Backend:** Node.js
-
-- **Database:** MongoDB
-
-## Getting Started
-
-### Prerequisites
-
-- **Node.js** (v22.0 or later) and **npm** (v6 or later) installed on your computer.
-
-### Installation
-
-1. **Clone the Repository**
+1. Get the code and install the packages:
 
    ```bash
    git clone https://github.com/exclusiveabhi/ai-resume-builder.git
-   ```
-
-2. **Navigate to the Project Directory**
-
-   ```bash
    cd ai-resume-builder
-   ```
-
-2. **Install Dependencies**
-
-   ```bash
    npm install
    ```
 
-3. **Start the application**
+2. Copy `.env.local.example` to `.env.local` and fill it in:
+
+   | Setting | Where to find it |
+   | --- | --- |
+   | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Clerk dashboard, API keys |
+   | `NEXT_PUBLIC_CLERK_SIGN_IN_URL`, `NEXT_PUBLIC_CLERK_SIGN_UP_URL` | Already filled in: `/sign-in` and `/sign-up` |
+   | `MONGODB_URL` | MongoDB Atlas, Connect, Drivers |
+   | `GEMINI_API_KEY` | Google AI Studio |
+
+   The app doesn't start without the two Clerk keys.
+
+3. Start it and open http://localhost:3000:
 
    ```bash
    npm run dev
    ```
 
-   The app will be running on `http://localhost:3000`.
+## Built with
 
+| Part | Technology |
+| --- | --- |
+| App | Next.js 14 (App Router, server actions), React 18, TypeScript |
+| Design | Tailwind CSS, Radix UI |
+| Sign-in | Clerk |
+| Database | MongoDB with Mongoose |
+| AI | Gemini API |
 
-3. **Configure Environment Variables**
+## Where things are
 
-   Create a `.env.local` file in the `root` directory and set the required environment variables. Refer to `.env.local.example` for the required necessary details.
+| Folder | What is inside |
+| --- | --- |
+| `app` | Pages: start page, sign-in, dashboard, resume editor and shared resume |
+| `components` | Forms, resume preview and buttons |
+| `lib/actions` | Everything that reads or saves resumes, and the AI prompts |
+| `lib/models` | Database models |
 
 ## Contributing
 
-If you would like to contribute to **ResumeCraft**, please follow these steps:
-
-1. **Fork the Repository**
-2. **Create a New Branch**
-
-   ```bash
-   git checkout -b feature/YourFeatureName
-   ```
-
-3. **Make Your Changes**
-4. **Commit Your Changes**
-
-   ```bash
-   git commit -am 'Add new feature'
-   ```
-
-5. **Push to the Branch**
-
-   ```bash
-   git push origin feature/YourFeatureName
-   ```
-
-6. **Create a Pull Request**
-
-## Please give a star ⭐ to the repository if you like it.
-
-## Contact
-
-For any questions or feedback, please reach to me directly  [Abhishek Rajpoot](https://github.com/exclusiveabhi).
+Found a bug or have an idea? [Open an issue](https://github.com/exclusiveabhi/ai-resume-builder/issues) or send a pull request.
